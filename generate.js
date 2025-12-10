@@ -108,6 +108,9 @@ const participants = [
     "Yaroslav Pelekh",
     "Laura Duisembayeva",
     "Sofia Chyrun",
+    "Łukasz Ścisło",
+    "Maryna Bulakh",
+    "Denys Baranovskyi"
 ];
 
 async function generate() {
