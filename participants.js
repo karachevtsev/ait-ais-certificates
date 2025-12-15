@@ -107,5 +107,13 @@ export const participants = [
     "Irina Kalinina",
     "Sergii Shiyan",
     "Victor Gozhyi",
-    "Ainura Ormanbekova"
+    "Ainura Ormanbekova",
+    "Viktoriia Yakovlieva",
+    "Roman Romanchuk",
+    "Vitalii Danylyk",
+    "Oksana Brodyak",
+    "Ainur Orazayeva",
+    "Vadim Schuchmann",
+    "Alla Kuzko",
+    "Roman Lynnyk",
 ];
