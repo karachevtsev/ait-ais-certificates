@@ -17,25 +17,8 @@
     --warn-bg: #fff6e0;
     --warn-text: #7a5300;
     --error: #b3261e;
+    /* лише світла тема, незалежно від налаштувань системи */
     color-scheme: light;
-}
-
-@media (prefers-color-scheme: dark) {
-    :root {
-        --bg: #11161c;
-        --card: #1a2129;
-        --text: #e8edf2;
-        --muted: #9aa7b4;
-        --border: #2c3742;
-        --accent: #3aa0ff;
-        --accent-hover: #67b6ff;
-        --accent-text: #08182b;
-        --focus: #00e0c0;
-        --warn-bg: #3a2f12;
-        --warn-text: #f3d48a;
-        --error: #ff8a80;
-        color-scheme: dark;
-    }
 }
 
 * { box-sizing: border-box; }
@@ -76,10 +59,6 @@ body {
 .logo {
     flex: none;
     display: block;
-    /* у логотипа темний текст на прозорому фоні, тому в темній темі даємо світлу підкладку */
-    background: #ffffff;
-    border-radius: 10px;
-    padding: 8px 12px;
 }
 
 .logo img { display: block; width: 200px; height: auto; }
