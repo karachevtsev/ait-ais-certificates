@@ -1,17 +1,21 @@
 {
   "name": "ait-ais-certificates",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Генерація PDF-сертифікатів учасників воркшопу AIT & AIS",
+  "main": "generate.js",
   "type": "module",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "generate": "node generate.js",
+    "generate:keep": "node generate.js --no-clean",
+    "clean": "node generate.js --clean"
   },
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "canvas": "^3.2.0",
     "fontkit": "^2.0.4",
     "pdf-lib": "^1.17.1"
+  },
+  "engines": {
+    "node": ">=18"
   }
 }

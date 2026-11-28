@@ -1,63 +1,98 @@
-import { PDFDocument, rgb } from "pdf-lib";
 import fs from "fs";
+import path from "path";
 import * as fontkit from "fontkit";
-import { participants } from "./participants.js"
+import { PDFDocument } from "pdf-lib";
 
-const FONT_SIZE = 26;
-const TEXT_X = 400;
-const TEXT_Y = 335;
-const dist = './certificates';
+import { config } from "./config.js";
+import { participants } from "./participants.js";
 
-async function createOutputDirectory() {
-    try {
-        if (!fs.existsSync(dist)) {
-            fs.mkdirSync(dist);
-            console.log('Directory created successfully!');
-        } else {
-            console.log('Directory already exists!');
+const args = new Set(process.argv.slice(2));
+const shouldClean = !args.has("--no-clean");
+const cleanOnly = args.has("--clean");
+
+function cleanOutputDir() {
+    fs.rmSync(config.outputDir, { recursive: true, force: true });
+    console.log(`Cleaned ${config.outputDir}`);
+}
+
+function ensureOutputDir() {
+    fs.mkdirSync(config.outputDir, { recursive: true });
+}
+
+/** Trims names, drops empty entries and reports duplicates. */
+function normalizeParticipants(list) {
+    const seen = new Set();
+    const result = [];
+
+    for (const raw of list) {
+        const name = String(raw).trim().replace(/\s+/g, " ");
+        if (!name) continue;
+
+        if (seen.has(name)) {
+            console.warn(`Duplicate participant skipped: "${name}"`);
+            continue;
         }
-    } catch (err) {
-        console.error(err);
+
+        seen.add(name);
+        result.push(name);
     }
+
+    return result;
+}
+
+function toFileName(fullName) {
+    const safeName = fullName
+        .replace(/[\\/:*?"<>|]/g, "")
+        .replace(/\s+/g, "_");
+
+    return `${config.fileNamePrefix}${safeName}.pdf`;
+}
+
+async function createCertificate(templatePdf, fontBytes, fullName) {
+    const pdf = await PDFDocument.create();
+    pdf.registerFontkit(fontkit);
+
+    const [templatePage] = await pdf.copyPages(templatePdf, [0]);
+    const page = pdf.addPage(templatePage);
+    const font = await pdf.embedFont(fontBytes);
+
+    const { size, centerX, y, color } = config.text;
+    const textWidth = font.widthOfTextAtSize(fullName, size);
+
+    page.drawText(fullName, {
+        x: centerX - textWidth / 2,
+        y,
+        size,
+        font,
+        color,
+    });
+
+    return pdf.save();
 }
 
 async function generate() {
-    const templateBytes = fs.readFileSync("./certificate-template.pdf");
-    const fontBytes = fs.readFileSync("./Roboto-Italic.ttf");
+    const names = normalizeParticipants(participants);
+    console.log(`Participants: ${names.length}`);
 
-    for (const fullName of participants) {
-        const templatePdf = await PDFDocument.load(templateBytes);
-        const pdf = await PDFDocument.create();
+    const templatePdf = await PDFDocument.load(fs.readFileSync(config.templatePath));
+    const fontBytes = fs.readFileSync(config.fontPath);
 
-        pdf.registerFontkit(fontkit);
+    ensureOutputDir();
 
-        const [templatePage] = await pdf.copyPages(templatePdf, [0]);
-        const customPage = pdf.addPage(templatePage);
-
-        const font = await pdf.embedFont(fontBytes);
-
-        const textWidth = font.widthOfTextAtSize(fullName, FONT_SIZE);
-
-        customPage.drawText(fullName, {
-            x: TEXT_X - textWidth / 2,
-            y: TEXT_Y,
-            size: FONT_SIZE,
-            font,
-            color: rgb(0 / 255, 50 / 255, 107 / 255),
-        });
-
+    let failed = 0;
+    for (const fullName of names) {
         try {
-            fs.writeFileSync(
-                `${dist}/AIT_&_AIS_Workshop_Certificate_${fullName.replace(/\s+/g, "_")}.pdf`,
-                await pdf.save()
-            );
+            const bytes = await createCertificate(templatePdf, fontBytes, fullName);
+            fs.writeFileSync(path.join(config.outputDir, toFileName(fullName)), bytes);
         } catch (err) {
-            console.error(err);
+            failed++;
+            console.error(`Failed to generate certificate for "${fullName}":`, err);
         }
     }
+
+    console.log(`Generated: ${names.length - failed}, failed: ${failed}, output: ${config.outputDir}`);
+    if (failed > 0) process.exitCode = 1;
 }
 
-console.log("Participants count: ", participants.length);
-await createOutputDirectory();
-await generate();
-console.log('Participants generated successfully!');
+if (shouldClean || cleanOnly) cleanOutputDir();
+if (!cleanOnly) await generate();
