@@ -1,11 +1,19 @@
+/* Палітра з логотипа AIT & AIS: темний текст #333333 і градієнт синій → бірюзовий → м'ятний. */
 :root {
-    --bg: #f4f6fa;
+    --brand-blue: #0484f2;
+    --brand-cyan: #02b2d9;
+    --brand-mint: #00f4b5;
+    --brand-gradient: linear-gradient(90deg, var(--brand-blue), var(--brand-cyan), var(--brand-mint));
+
+    --bg: #f3f7fa;
     --card: #ffffff;
-    --text: #1b2330;
-    --muted: #5c6878;
-    --border: #d8dee8;
-    --accent: #00326b;
+    --text: #333333;
+    --muted: #5f6b76;
+    --border: #dbe4ec;
+    --accent: #0866d6;          /* темніший за brand-blue, щоб білий текст мав достатній контраст */
+    --accent-hover: #0553b0;
     --accent-text: #ffffff;
+    --focus: #02b2d9;
     --warn-bg: #fff6e0;
     --warn-text: #7a5300;
     --error: #b3261e;
@@ -14,13 +22,15 @@
 
 @media (prefers-color-scheme: dark) {
     :root {
-        --bg: #12161d;
-        --card: #1b212b;
-        --text: #e6eaf0;
-        --muted: #9aa6b6;
-        --border: #2e3744;
-        --accent: #6ea8ff;
-        --accent-text: #0b1a30;
+        --bg: #11161c;
+        --card: #1a2129;
+        --text: #e8edf2;
+        --muted: #9aa7b4;
+        --border: #2c3742;
+        --accent: #3aa0ff;
+        --accent-hover: #67b6ff;
+        --accent-text: #08182b;
+        --focus: #00e0c0;
         --warn-bg: #3a2f12;
         --warn-text: #f3d48a;
         --error: #ff8a80;
@@ -38,12 +48,48 @@ body {
 }
 
 .header {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 32px 16px 8px;
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    position: relative;
 }
 
-h1 { margin: 0; font-size: 28px; }
+/* фірмова градієнтна смуга, як на логотипі */
+.header::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 4px;
+    background: var(--brand-gradient);
+}
+
+.header-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px 16px 24px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+}
+
+.logo {
+    flex: none;
+    display: block;
+    /* у логотипа темний текст на прозорому фоні, тому в темній темі даємо світлу підкладку */
+    background: #ffffff;
+    border-radius: 10px;
+    padding: 8px 12px;
+}
+
+.logo img { display: block; width: 200px; height: auto; }
+
+@media (max-width: 600px) {
+    .header-inner { flex-direction: column; align-items: flex-start; gap: 12px; }
+    .logo img { width: 170px; }
+}
+
+h1 { margin: 0; font-size: 26px; }
 h2 { margin: 0 0 8px; font-size: 18px; display: flex; align-items: center; gap: 10px; }
 
 .muted { color: var(--muted); margin: 4px 0 12px; font-size: 14px; }
@@ -85,9 +131,16 @@ h2 { margin: 0 0 8px; font-size: 18px; display: flex; align-items: center; gap: 
     width: 26px;
     height: 26px;
     border-radius: 50%;
-    background: var(--accent);
-    color: var(--accent-text);
+    background: linear-gradient(135deg, var(--brand-blue), var(--brand-mint));
+    color: #ffffff;
     font-size: 14px;
+    font-weight: 700;
+    text-shadow: 0 1px 1px rgb(0 0 0 / 0.25);
+}
+
+textarea:focus, select:focus, button:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 1px;
 }
 
 textarea {
@@ -131,7 +184,9 @@ button:disabled { cursor: not-allowed; opacity: 0.5; }
 
 .primary, .secondary { padding: 10px 18px; border: 1px solid var(--accent); }
 .primary { background: var(--accent); color: var(--accent-text); width: 100%; font-weight: 600; }
+.primary:not(:disabled):hover { background: var(--accent-hover); border-color: var(--accent-hover); }
 .secondary { background: transparent; color: var(--accent); }
+.secondary:not(:disabled):hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
 
 .link {
     background: none;
@@ -155,6 +210,19 @@ button:disabled { cursor: not-allowed; opacity: 0.5; }
 
 .preview iframe { width: 100%; height: 100%; border: 0; }
 
-progress { width: 100%; margin-top: 12px; }
+progress {
+    width: 100%;
+    height: 8px;
+    margin-top: 12px;
+    border: 0;
+    border-radius: 4px;
+    overflow: hidden;
+    appearance: none;
+    background: var(--border);
+}
+
+progress::-webkit-progress-bar { background: var(--border); }
+progress::-webkit-progress-value { background: var(--brand-gradient); }
+progress::-moz-progress-bar { background: var(--brand-gradient); }
 
 .error { color: var(--error); }

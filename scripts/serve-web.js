@@ -12,6 +12,7 @@ const types = {
     ".css": "text/css; charset=utf-8",
     ".pdf": "application/pdf",
     ".ttf": "font/ttf",
+    ".png": "image/png",
 };
 
 http.createServer((req, res) => {
