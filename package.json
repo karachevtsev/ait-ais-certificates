@@ -7,7 +7,9 @@
   "scripts": {
     "generate": "node generate.js",
     "generate:keep": "node generate.js --no-clean",
-    "clean": "node generate.js --clean"
+    "clean": "node generate.js --clean",
+    "build:web": "node scripts/build-web.js",
+    "web": "node scripts/build-web.js && node scripts/serve-web.js"
   },
   "author": "",
   "license": "ISC",

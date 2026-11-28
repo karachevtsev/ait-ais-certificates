@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="uk">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Генератор сертифікатів AIT & AIS</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="header">
+    <h1>Генератор сертифікатів</h1>
+    <p class="muted">AIT &amp; AIS Workshop · усе працює у вашому браузері, імена нікуди не надсилаються</p>
+</header>
+
+<main class="layout">
+    <section class="card">
+        <h2><span class="step">1</span> Список учасників</h2>
+        <p class="muted">Одне ім'я на рядок. Можна вставити стовпчик з Excel або Google Таблиці.</p>
+        <textarea id="names" spellcheck="false" placeholder="Zhengbing Hu&#10;Dmytro Uhryn&#10;Viktor Ivashko"></textarea>
+        <div class="stats">
+            <span id="count">0 учасників</span>
+            <button type="button" id="clear" class="link">Очистити</button>
+        </div>
+        <div id="warnings" class="warnings" hidden></div>
+    </section>
+
+    <section class="card">
+        <h2><span class="step">2</span> Перевірте прев'ю</h2>
+        <div class="row">
+            <select id="preview-name" aria-label="Учасник для прев'ю" disabled>
+                <option>Спершу додайте імена</option>
+            </select>
+            <button type="button" id="download-one" class="secondary" disabled>PDF</button>
+        </div>
+        <div class="preview">
+            <iframe id="preview" title="Прев'ю сертифіката" hidden></iframe>
+            <p id="preview-placeholder" class="muted">Тут з'явиться сертифікат</p>
+        </div>
+        <a id="preview-open" class="link" target="_blank" hidden>Відкрити прев'ю в новій вкладці</a>
+    </section>
+
+    <section class="card">
+        <h2><span class="step">3</span> Завантажте всі сертифікати</h2>
+        <button type="button" id="download-all" class="primary" disabled>Завантажити ZIP</button>
+        <progress id="progress" value="0" max="1" hidden></progress>
+        <p id="status" class="muted" role="status">Завантаження шаблону…</p>
+    </section>
+</main>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

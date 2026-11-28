@@ -1,9 +1,10 @@
 import fs from "fs";
 import path from "path";
 import * as fontkit from "fontkit";
-import { PDFDocument } from "pdf-lib";
+import * as pdfLib from "pdf-lib";
 
 import { config } from "./config.js";
+import { createCertificate, normalizeParticipants, toFileName } from "./lib/certificate.js";
 import { participants } from "./participants.js";
 
 const args = new Set(process.argv.slice(2));
@@ -15,75 +16,28 @@ function cleanOutputDir() {
     console.log(`Cleaned ${config.outputDir}`);
 }
 
-function ensureOutputDir() {
-    fs.mkdirSync(config.outputDir, { recursive: true });
-}
-
-/** Trims names, drops empty entries and reports duplicates. */
-function normalizeParticipants(list) {
-    const seen = new Set();
-    const result = [];
-
-    for (const raw of list) {
-        const name = String(raw).trim().replace(/\s+/g, " ");
-        if (!name) continue;
-
-        if (seen.has(name)) {
-            console.warn(`Duplicate participant skipped: "${name}"`);
-            continue;
-        }
-
-        seen.add(name);
-        result.push(name);
-    }
-
-    return result;
-}
-
-function toFileName(fullName) {
-    const safeName = fullName
-        .replace(/[\\/:*?"<>|]/g, "")
-        .replace(/\s+/g, "_");
-
-    return `${config.fileNamePrefix}${safeName}.pdf`;
-}
-
-async function createCertificate(templatePdf, fontBytes, fullName) {
-    const pdf = await PDFDocument.create();
-    pdf.registerFontkit(fontkit);
-
-    const [templatePage] = await pdf.copyPages(templatePdf, [0]);
-    const page = pdf.addPage(templatePage);
-    const font = await pdf.embedFont(fontBytes);
-
-    const { size, centerX, y, color } = config.text;
-    const textWidth = font.widthOfTextAtSize(fullName, size);
-
-    page.drawText(fullName, {
-        x: centerX - textWidth / 2,
-        y,
-        size,
-        font,
-        color,
-    });
-
-    return pdf.save();
-}
-
 async function generate() {
-    const names = normalizeParticipants(participants);
+    const { names, duplicates } = normalizeParticipants(participants);
+    for (const name of duplicates) console.warn(`Duplicate participant skipped: "${name}"`);
     console.log(`Participants: ${names.length}`);
 
-    const templatePdf = await PDFDocument.load(fs.readFileSync(config.templatePath));
+    const templatePdf = await pdfLib.PDFDocument.load(fs.readFileSync(config.templatePath));
     const fontBytes = fs.readFileSync(config.fontPath);
 
-    ensureOutputDir();
+    fs.mkdirSync(config.outputDir, { recursive: true });
 
     let failed = 0;
     for (const fullName of names) {
         try {
-            const bytes = await createCertificate(templatePdf, fontBytes, fullName);
-            fs.writeFileSync(path.join(config.outputDir, toFileName(fullName)), bytes);
+            const bytes = await createCertificate({
+                pdfLib,
+                fontkit,
+                templatePdf,
+                fontBytes,
+                fullName,
+                text: config.text,
+            });
+            fs.writeFileSync(path.join(config.outputDir, toFileName(fullName, config.fileNamePrefix)), bytes);
         } catch (err) {
             failed++;
             console.error(`Failed to generate certificate for "${fullName}":`, err);

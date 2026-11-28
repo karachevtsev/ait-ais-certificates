@@ -1,5 +1,4 @@
-import { rgb } from "pdf-lib";
-
+// Спільні налаштування для generate.js і веб-сторінки.
 export const config = {
     templatePath: "./certificate-template.pdf",
     fontPath: "./Roboto-Italic.ttf",
@@ -10,6 +9,7 @@ export const config = {
         size: 26,
         centerX: 400,
         y: 335,
-        color: rgb(0 / 255, 50 / 255, 107 / 255),
+        // RGB, 0–255
+        color: [0, 50, 107],
     },
 };
