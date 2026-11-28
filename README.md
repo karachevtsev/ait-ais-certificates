@@ -20,8 +20,8 @@
 
    ```js
    export const participants = [
-       'Zhengbing Hu',
-       'Dmytro Uhryn',
+       "Ім'я Прізвище",
+       "Ім'я Прізвище",
        // ...
    ];
    ```
@@ -69,7 +69,7 @@
 **Деплой:** workflow [`.github/workflows/pages.yml`](.github/workflows/pages.yml) збирає сайт і публікує його на GitHub Pages при кожному пуші в `master` (або вручну: Actions → Deploy web UI to GitHub Pages → Run workflow). Оновлення з'являється на сайті приблизно за хвилину.
 GitHub Pages уже ввімкнено (**Settings → Pages → Source: GitHub Actions**).
 
-> Список учасників із `participants.js` на сайт не потрапляє, але репозиторій публічний, тож цей файл видно в репозиторії та його історії.
+> Репозиторій публічний, тому в `participants.js` закомічено порожній список. Імена вписуйте локально перед генерацією і не комітьте їх.
 
 ## Налаштування
 
