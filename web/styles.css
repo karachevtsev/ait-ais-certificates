@@ -1,4 +1,3 @@
-/* Палітра з логотипа AIT & AIS: темний текст #333333 і градієнт синій → бірюзовий → м'ятний. */
 :root {
     --brand-blue: #0484f2;
     --brand-cyan: #02b2d9;
@@ -10,14 +9,13 @@
     --text: #333333;
     --muted: #5f6b76;
     --border: #dbe4ec;
-    --accent: #0866d6;          /* темніший за brand-blue, щоб білий текст мав достатній контраст */
+    --accent: #0866d6;
     --accent-hover: #0553b0;
     --accent-text: #ffffff;
     --focus: #02b2d9;
     --warn-bg: #fff6e0;
     --warn-text: #7a5300;
     --error: #b3261e;
-    /* лише світла тема, незалежно від налаштувань системи */
     color-scheme: light;
 }
 
@@ -36,7 +34,6 @@ body {
     position: relative;
 }
 
-/* фірмова градієнтна смуга, як на логотипі */
 .header::after {
     content: "";
     position: absolute;

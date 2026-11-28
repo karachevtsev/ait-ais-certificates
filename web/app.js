@@ -32,8 +32,6 @@ const state = {
     busy: false,
 };
 
-// ---------- helpers ----------
-
 function setStatus(text, isError = false) {
     ui.status.textContent = text;
     ui.status.classList.toggle("error", isError);
@@ -48,7 +46,7 @@ function plural(n, one, few, many) {
 }
 
 function saveDraft(value) {
-    try { localStorage.setItem(DRAFT_KEY, value); } catch { /* приватний режим тощо */ }
+    try { localStorage.setItem(DRAFT_KEY, value); } catch {}
 }
 
 function loadDraft() {
@@ -96,8 +94,6 @@ function showIdleStatus() {
         : "Додайте імена учасників.");
 }
 
-// ---------- names ----------
-
 function updateNames() {
     const { names, duplicates } = normalizeParticipants(parseNames(ui.names.value));
     state.names = names;
@@ -125,7 +121,6 @@ function updatePreviewOptions() {
         return;
     }
 
-    // Найдовше ім'я першим: на ньому найлегше помітити, що текст не вміщається.
     const longest = state.names.reduce((a, b) => (b.length > a.length ? b : a));
     for (const name of state.names) {
         ui.previewName.append(new Option(name === longest ? `${name} (найдовше)` : name, name));
@@ -145,8 +140,6 @@ function updateButtons() {
         : "Завантажити ZIP";
 }
 
-// ---------- preview ----------
-
 function clearPreview() {
     if (state.previewUrl) URL.revokeObjectURL(state.previewUrl);
     state.previewUrl = null;
@@ -164,7 +157,7 @@ async function showPreview() {
 
     const token = ++previewToken;
     const bytes = await render(name);
-    if (token !== previewToken) return; // поки рендерили, вибрали інше ім'я
+    if (token !== previewToken) return;
 
     clearPreview();
     state.previewUrl = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
@@ -174,8 +167,6 @@ async function showPreview() {
     ui.previewOpen.hidden = false;
     ui.previewPlaceholder.hidden = true;
 }
-
-// ---------- downloads ----------
 
 async function downloadOne() {
     const name = ui.previewName.value;
@@ -204,7 +195,7 @@ async function downloadAll() {
                 failed.push(name);
             }
             ui.progress.value = i + 1;
-            await nextFrame(); // даємо браузеру оновити прогрес
+            await nextFrame();
         }
 
         setStatus("Пакування ZIP…");
@@ -227,8 +218,6 @@ async function downloadAll() {
         updateButtons();
     }
 }
-
-// ---------- init ----------
 
 async function loadAssets() {
     try {

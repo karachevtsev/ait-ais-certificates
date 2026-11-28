@@ -1,4 +1,3 @@
-// Мінімальний статичний сервер для локальної перевірки dist-web/ (без залежностей).
 import fs from "fs";
 import http from "http";
 import path from "path";
