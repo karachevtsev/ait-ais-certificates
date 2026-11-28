@@ -87,6 +87,15 @@ function render(fullName) {
 
 const ready = () => state.templatePdf && state.fontBytes;
 
+/** Статус «у спокої»: відповідає поточному списку. Замінює повідомлення про попереднє завантаження. */
+function showIdleStatus() {
+    if (!ready() || state.busy) return;
+    const n = state.names.length;
+    setStatus(n
+        ? `Готово до генерації: ${n} ${plural(n, "сертифікат", "сертифікати", "сертифікатів")}.`
+        : "Додайте імена учасників.");
+}
+
 // ---------- names ----------
 
 function updateNames() {
@@ -102,6 +111,7 @@ function updateNames() {
 
     updatePreviewOptions();
     updateButtons();
+    showIdleStatus();
 }
 
 function updatePreviewOptions() {
@@ -232,7 +242,7 @@ async function loadAssets() {
 
         state.templatePdf = await pdfLib.PDFDocument.load(templateBytes);
         state.fontBytes = fontBytes;
-        setStatus("Шаблон завантажено. Додайте імена.");
+        showIdleStatus();
     } catch (err) {
         console.error(err);
         const hint = location.protocol === "file:"
